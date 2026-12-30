@@ -1,64 +1,77 @@
 # booksplit
 
-Split book files (EPUB, PDF) into per-chapter markdown files.
+Python CLI and library that splits EPUB and PDF books into per-chapter Markdown (`.md`) or plain text (`.txt`) files. Useful when feeding book chapters into note-taking tools or LLMs.
 
 ## Installation
+
+Requires Python 3.10+.
 
 ```bash
 pip install .
 ```
 
-Or for development:
+For development (includes `pytest` and `pytest-cov`):
 
 ```bash
 pip install -e ".[dev]"
 ```
 
-## Usage
+## CLI Usage
 
 ```bash
-# Split an EPUB into markdown chapters
+# Split an EPUB into ./chapters/ as Markdown (default)
 booksplit book.epub
 
-# Specify output directory
+# Choose an output directory
 booksplit book.epub -o my-chapters/
 
-# Split a PDF
+# Split a PDF by its TOC bookmarks
 booksplit textbook.pdf -o chapters/
 
-# Output as plain text instead of markdown
+# Output plain text instead of Markdown
 booksplit book.epub -f txt
 ```
 
-### Output
+### Options
 
-Files are named by chapter number and title:
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `input` | (required) | Path to the `.epub` or `.pdf` file |
+| `-o`, `--output` | `./chapters/` | Output directory for chapter files |
+| `-f`, `--format` | `md` | Output format: `md` or `txt` |
+
+Generated files are numbered and slugified from chapter titles:
 
 ```
 chapters/
 ├── 00-introduction.md
 ├── 01-data-models.md
-├── 02-storage-engines.md
-└── ...
+└── 02-storage-engines.md
+```
+
+## Python API
+
+```python
+from pathlib import Path
+from booksplit.splitter import split_book
+
+written_files = split_book(Path("book.epub"), Path("chapters"), fmt="md")
 ```
 
 ## Supported Formats
 
-| Format | Engine | Notes |
-|--------|--------|-------|
-| EPUB   | ebooklib + html2text | Full markdown with formatting |
-| PDF    | pymupdf | Splits by TOC bookmarks; plain text extraction |
+| Format | Extractor | Notes |
+| :--- | :--- | :--- |
+| EPUB | `ebooklib` + `beautifulsoup4` + `html2text` | Preserves headings and Markdown formatting |
+| PDF | `pymupdf` | Splits using PDF TOC bookmarks and extracts text |
 
 ## Development
 
 ```bash
-# Run tests
 python -m pytest tests/ -v
-
-# Run with coverage
 python -m pytest tests/ --cov=booksplit
 ```
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
